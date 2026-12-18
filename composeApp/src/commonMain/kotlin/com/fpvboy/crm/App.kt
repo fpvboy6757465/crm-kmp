@@ -42,17 +42,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Bg = Color(0xFF05060F)
-private val Panel = Color(0xFF0B1024)
-private val Panel2 = Color(0xFF111634)
-private val Ink = Color(0xFFEEF2FF)
-private val Muted = Color(0xFF9AA4C7)
-private val Line = Color(0x33A0AFFF)
-private val Cyan = Color(0xFF7DE9FF)
-private val Violet = Color(0xFF9B8CFF)
-private val Mint = Color(0xFF6FE3B6)
-private val Gold = Color(0xFFFFCC66)
-private val Pink = Color(0xFFFF8AAC)
+private val Bg = Color(0xFF16181C)
+private val Panel = Color(0xFF1E2127)
+private val Panel2 = Color(0xFF262A31)
+private val Ink = Color(0xFFEDEFF3)
+private val Muted = Color(0xFF8E96A3)
+private val Line = Color(0x33EDEFF3)
+private val Cyan = Color(0xFFFF7A45)
+private val Violet = Color(0xFFFFB27A)
+private val Mint = Color(0xFF8FD6AB)
+private val Gold = Color(0xFFFFC46B)
+private val Pink = Color(0xFFFFAB8A)
 
 private val CrmColors = darkColorScheme(
     primary = Color.White,
@@ -135,7 +135,7 @@ fun App() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF0A1026), Bg, Color(0xFF070919)))),
+                .background(Brush.verticalGradient(listOf(Color(0xFF1A1C21), Bg, Color(0xFF121417)))),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
@@ -161,7 +161,7 @@ fun App() {
                                     fontSize = 10.sp,
                                     fontFamily = labelFont,
                                     modifier = Modifier
-                                        .border(1.dp, Color(0x55FFCC66), RoundedCornerShape(999.dp))
+                                        .border(1.dp, Color(0x55FF8A45), RoundedCornerShape(999.dp))
                                         .padding(horizontal = 8.dp, vertical = 3.dp),
                                 )
                             }
@@ -241,9 +241,9 @@ fun App() {
 
                 if (notice != null) {
                     Surface(
-                        color = Color(0x147DE9FF),
+                        color = Color(0x14FF7A45),
                         shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, Color(0x407DE9FF)),
+                        border = BorderStroke(1.dp, Color(0x40FF7A45)),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
@@ -1083,7 +1083,7 @@ private fun TaskRow(
 @Composable
 private fun FormError(error: String?) {
     if (error != null) {
-        Text(error, color = Color(0xFFFFB3C7), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(error, color = Color(0xFFFFD3BD), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -1112,7 +1112,7 @@ private fun WhiteButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.White,
             contentColor = Bg,
-            disabledContainerColor = Color(0xFF2A3350),
+            disabledContainerColor = Color(0xFF2A2E35),
             disabledContentColor = Muted,
         ),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(

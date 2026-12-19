@@ -85,7 +85,7 @@ compose.desktop {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi)
             packageName = "CRM"
             packageVersion = "1.0.0"
-            description = "CRM — контакты, сделки, задачи и воронка продаж"
+            description = "CRM: контакты, сделки, задачи и воронка продаж"
             vendor = "fpv boy"
         }
     }

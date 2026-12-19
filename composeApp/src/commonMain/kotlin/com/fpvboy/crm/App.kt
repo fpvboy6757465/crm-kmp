@@ -33,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -135,7 +134,7 @@ fun App() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF1A1C21), Bg, Color(0xFF121417)))),
+                .background(Bg),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
@@ -170,38 +169,23 @@ fun App() {
                     }
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "KMP · ${platformName()}",
+                        "KMP, ${platformName()}",
                         color = Cyan,
                         fontSize = 11.sp,
                         fontFamily = labelFont,
                     )
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Section.entries.forEach { item ->
-                        val suffix = when (item) {
-                            Section.CONTACTS -> if (state.contacts.isNotEmpty()) " · ${state.contacts.size}" else ""
-                            Section.DEALS -> if (state.deals.isNotEmpty()) " · ${state.deals.size}" else ""
-                            Section.TASKS -> {
-                                val open = state.tasks.count { !it.done }
-                                if (open > 0) " · $open" else ""
-                            }
-                            Section.OVERVIEW -> ""
-                        }
-                        ChoiceChip(
-                            text = item.label + suffix,
-                            selected = section == item,
-                            onClick = {
-                                section = item
-                                confirmClear = false
-                            },
-                        )
-                    }
-                }
+                SectionTabs(
+                    section = section,
+                    contactsCount = state.contacts.size,
+                    dealsCount = state.deals.size,
+                    openTasks = state.tasks.count { !it.done },
+                    onSelect = {
+                        section = it
+                        confirmClear = false
+                    },
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -333,7 +317,7 @@ fun App() {
                 }
 
                 Text(
-                    "CRM KMP · данные хранятся локально · ${state.contacts.size} контактов · ${state.deals.size} сделок · ${state.tasks.size} задач",
+                    "CRM KMP, данные хранятся локально: ${state.contacts.size} контактов, ${state.deals.size} сделок, ${state.tasks.size} задач",
                     color = Muted,
                     fontSize = 10.sp,
                     fontFamily = labelFont,
@@ -345,6 +329,35 @@ fun App() {
 }
 
 // ---------- Overview ----------
+
+@Composable
+private fun SectionTabs(
+    section: Section,
+    contactsCount: Int,
+    dealsCount: Int,
+    openTasks: Int,
+    onSelect: (Section) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Section.entries.forEach { item ->
+            val suffix = when (item) {
+                Section.CONTACTS -> if (contactsCount > 0) ", $contactsCount" else ""
+                Section.DEALS -> if (dealsCount > 0) ", $dealsCount" else ""
+                Section.TASKS -> if (openTasks > 0) ", $openTasks" else ""
+                Section.OVERVIEW -> ""
+            }
+            ChoiceChip(
+                text = item.label + suffix,
+                selected = section == item,
+                onClick = { onSelect(item) },
+            )
+        }
+    }
+}
 
 @Composable
 private fun OverviewContent(
@@ -360,7 +373,7 @@ private fun OverviewContent(
     if (empty) {
         PanelBox {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Данных пока нет · 0 контактов, 0 сделок", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Данных пока нет: 0 контактов, 0 сделок", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(
                     "Добавьте первый контакт и сделку или загрузите демо-набор, чтобы посмотреть, как работает воронка.",
                     color = Muted,
@@ -384,7 +397,7 @@ private fun OverviewContent(
         MetricCard(
             "Выиграно",
             formatMoney(metrics.wonAmount),
-            "${metrics.wonCount} из ${metrics.wonCount + metrics.lostCount} · ${metrics.winRate}%",
+            "${metrics.wonCount} из ${metrics.wonCount + metrics.lostCount}, ${metrics.winRate}%",
             Mint,
             Modifier.weight(1f),
         )
@@ -394,7 +407,7 @@ private fun OverviewContent(
         MetricCard(
             "Всего сделок",
             state.deals.size.toString(),
-            "успех ${metrics.wonCount} · провал ${metrics.lostCount}",
+            "успех ${metrics.wonCount}, провал ${metrics.lostCount}",
             Cyan,
             Modifier.weight(1f),
         )
@@ -423,7 +436,7 @@ private fun OverviewContent(
                             Text(summary.stage.hint, color = Muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Text(
-                            "${summary.count} · ${formatMoney(summary.amount)}",
+                            "${summary.count}, ${formatMoney(summary.amount)}",
                             color = Ink,
                             fontSize = 11.sp,
                             fontFamily = labelFont,
@@ -461,7 +474,7 @@ private fun OverviewContent(
             }
             val recent = state.deals.sortedByDescending { it.createdAt }.take(5)
             if (recent.isEmpty()) {
-                Text("Сделок пока нет — добавьте первую во вкладке «Сделки».", color = Muted, fontSize = 12.sp)
+                Text("Сделок пока нет. Добавьте первую во вкладке «Сделки».", color = Muted, fontSize = 12.sp)
             } else {
                 recent.forEach { deal ->
                     Row(
@@ -496,7 +509,7 @@ private fun OverviewContent(
             }
             val upcoming = sortTasks(state.tasks).take(5)
             if (upcoming.isEmpty()) {
-                Text("Задач пока нет — запланируйте первый звонок или встречу.", color = Muted, fontSize = 12.sp)
+                Text("Задач пока нет. Запланируйте первый звонок или встречу.", color = Muted, fontSize = 12.sp)
             } else {
                 upcoming.forEach { task ->
                     TaskRow(
@@ -545,7 +558,7 @@ private fun ContactsContent(
                 Column(Modifier.weight(1f)) {
                     Text("Контакты", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "всего ${state.contacts.size} · показано ${filterContacts(state.contacts, query).size}",
+                        "всего ${state.contacts.size}, показано ${filterContacts(state.contacts, query).size}",
                         color = Muted,
                         fontSize = 10.sp,
                         fontFamily = labelFont,
@@ -580,7 +593,7 @@ private fun ContactsContent(
         filtered.isEmpty() -> PanelBox {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Ничего не найдено", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text("Попробуйте другой запрос — поиск идёт по имени, компании, должности, email и телефону.", color = Muted, fontSize = 12.sp)
+                Text("Попробуйте другой запрос: поиск идёт по имени, компании, должности, email и телефону.", color = Muted, fontSize = 12.sp)
                 GhostButton("Сбросить поиск") { onQueryChange("") }
             }
         }
@@ -679,7 +692,7 @@ private fun ContactCard(contact: Contact, deals: List<Deal>, onDelete: () -> Uni
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(contact.name, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    val subtitle = listOf(contact.role, contact.company).filter { it.isNotEmpty() }.joinToString(" · ")
+                    val subtitle = listOf(contact.role, contact.company).filter { it.isNotEmpty() }.joinToString(", ")
                     if (subtitle.isNotEmpty()) {
                         Text(subtitle, color = Muted, fontSize = 12.sp)
                     }
@@ -687,12 +700,12 @@ private fun ContactCard(contact: Contact, deals: List<Deal>, onDelete: () -> Uni
                 Spacer(Modifier.width(8.dp))
                 GhostButton("Удалить", small = true, onClick = onDelete)
             }
-            val contactsLine = listOf(contact.email, contact.phone).filter { it.isNotEmpty() }.joinToString("  ·  ")
+            val contactsLine = listOf(contact.email, contact.phone).filter { it.isNotEmpty() }.joinToString(", ")
             if (contactsLine.isNotEmpty()) {
                 Text(contactsLine, color = Cyan, fontSize = 11.sp, fontFamily = labelFont)
             }
             Text(
-                if (deals.isEmpty()) "Сделок пока нет" else "Сделок: ${deals.size} · в работе $activeCount на ${formatMoney(activeAmount)}",
+                if (deals.isEmpty()) "Сделок пока нет" else "Сделок: ${deals.size}, в работе $activeCount на ${formatMoney(activeAmount)}",
                 color = Muted,
                 fontSize = 11.sp,
                 fontFamily = labelFont,
@@ -723,7 +736,7 @@ private fun DealsContent(
                 Column(Modifier.weight(1f)) {
                     Text("Сделки", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "всего ${state.deals.size} · сумма ${formatMoney(round2(state.deals.sumOf { it.amount }))}",
+                        "всего ${state.deals.size}, сумма ${formatMoney(round2(state.deals.sumOf { it.amount }))}",
                         color = Muted,
                         fontSize = 10.sp,
                         fontFamily = labelFont,
@@ -917,7 +930,7 @@ private fun TasksContent(
                 Column(Modifier.weight(1f)) {
                     Text("Задачи", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Text(
-                        "открытых ${state.tasks.count { !it.done }} · выполнено ${state.tasks.count { it.done }}",
+                        "открытых ${state.tasks.count { !it.done }}, выполнено ${state.tasks.count { it.done }}",
                         color = Muted,
                         fontSize = 10.sp,
                         fontFamily = labelFont,
@@ -945,7 +958,7 @@ private fun TasksContent(
         state.tasks.isEmpty() -> PanelBox {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Задач пока нет", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text("Нажмите «Добавить задачу» — укажите срок и контакт, к которому она относится.", color = Muted, fontSize = 12.sp)
+                Text("Нажмите «Добавить задачу» и укажите срок и контакт, к которому она относится.", color = Muted, fontSize = 12.sp)
             }
         }
 
@@ -1061,9 +1074,9 @@ private fun TaskRow(
             )
             val meta = buildString {
                 append("срок ${formatDate(task.dueDate)}")
-                if (contact != null) append(" · $contact")
-                if (task.done) append(" · выполнено")
-                else if (overdue) append(" · просрочено")
+                if (contact != null) append(", $contact")
+                if (task.done) append(", выполнено")
+                else if (overdue) append(", просрочено")
             }
             Text(
                 meta,
